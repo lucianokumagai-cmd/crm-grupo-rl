@@ -1,0 +1,80 @@
+export type Empresa = "rl" | "geomapa";
+export type Cargo = "diretoria" | "supervisao" | "analista_a" | "analista_b" | "assistente";
+export type Etapa = "contato" | "visita" | "proposta" | "ganho" | "perdido";
+
+export const EMPRESAS: { id: Empresa; nome: string; logo: string; icone: string; cor: string }[] = [
+  { id: "rl", nome: "RL Ambiental", logo: "/logos/grupo-rl.png", icone: "/logos/grupo-rl.png", cor: "bg-marca-600" },
+  { id: "geomapa", nome: "Geomapa", logo: "/logos/geomapa.jpeg", icone: "/logos/geomapa-icone.jpeg", cor: "bg-red-700" },
+];
+
+export const nomeEmpresa = (e: Empresa) => EMPRESAS.find((x) => x.id === e)?.nome ?? e;
+
+export const ETAPAS: { id: Etapa; nome: string; cor: string }[] = [
+  { id: "contato", nome: "Contato", cor: "border-t-stone-400" },
+  { id: "visita", nome: "Visita", cor: "border-t-amber-500" },
+  { id: "proposta", nome: "Proposta", cor: "border-t-sky-500" },
+  { id: "ganho", nome: "Fechado (ganho)", cor: "border-t-emerald-600" },
+  { id: "perdido", nome: "Fechado (perdido)", cor: "border-t-rose-500" },
+];
+
+export const nomeEtapa = (e: Etapa) => ETAPAS.find((x) => x.id === e)?.nome ?? e;
+
+export const CARGOS: { id: Cargo; nome: string }[] = [
+  { id: "diretoria", nome: "Diretoria" },
+  { id: "supervisao", nome: "Supervisão" },
+  { id: "analista_a", nome: "Analista A" },
+  { id: "analista_b", nome: "Analista B" },
+  { id: "assistente", nome: "Assistente" },
+];
+
+export const nomeCargo = (c: Cargo) => CARGOS.find((x) => x.id === c)?.nome ?? c;
+
+export const CARGOS_COM_VALORES: Cargo[] = ["diretoria", "supervisao", "analista_a"];
+
+export const TIPOS_LICENCA = [
+  "LP - Licença Prévia",
+  "LI - Licença de Instalação",
+  "LO - Licença de Operação",
+  "LAS - Licença Ambiental Simplificada",
+  "LAU - Licença Ambiental Única",
+  "Outorga de uso de água",
+  "Dispensa de licença",
+  "Autorização de supressão vegetal",
+  "CAR",
+  "Certificação SIGEF/INCRA",
+  "Outro",
+];
+
+export const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+
+export function formatarMoeda(v: number | null | undefined) {
+  if (v == null) return "—";
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+export function formatarData(d: string | null | undefined) {
+  if (!d) return "—";
+  const [a, m, dia] = d.slice(0, 10).split("-");
+  return `${dia}/${m}/${a}`;
+}
+
+export function diasAte(d: string) {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const alvo = new Date(d.slice(0, 10) + "T00:00:00");
+  return Math.round((alvo.getTime() - hoje.getTime()) / 86400000);
+}
+
+export function situacaoLicenca(venc: string) {
+  const dias = diasAte(venc);
+  if (dias < 0) return { rotulo: `Vencida há ${-dias} dia${dias === -1 ? "" : "s"}`, classe: "bg-rose-100 text-rose-800" };
+  if (dias <= 30) return { rotulo: `Vence em ${dias} dia${dias === 1 ? "" : "s"}`, classe: "bg-orange-100 text-orange-800" };
+  if (dias <= 90) return { rotulo: `Vence em ${dias} dias`, classe: "bg-amber-100 text-amber-800" };
+  return { rotulo: "Em dia", classe: "bg-emerald-100 text-emerald-800" };
+}
+
+/** Data (AAAA-MM-DD) daqui a N dias, no fuso de Brasília. */
+export function dataDaquiA(dias: number) {
+  const d = new Date(Date.now() + dias * 86400000);
+  return d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
