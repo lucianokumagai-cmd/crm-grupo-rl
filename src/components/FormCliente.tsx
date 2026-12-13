@@ -1,4 +1,8 @@
+"use client";
+
+import { useActionState } from "react";
 import { CampoMascara } from "./CampoMascara";
+import { BotaoEnviar } from "./BotaoEnviar";
 import { CamposEndereco } from "./CamposEndereco";
 import { salvarCliente } from "@/app/(app)/actions";
 
@@ -9,8 +13,9 @@ export type ClienteForm = {
 };
 
 export function FormCliente({ cliente }: { cliente: ClienteForm }) {
+  const [estado, acao] = useActionState(salvarCliente, undefined);
   return (
-    <form action={salvarCliente} className="cartao grid gap-4 md:grid-cols-6">
+    <form action={acao} className="cartao grid gap-4 md:grid-cols-6">
       {cliente.id && <input type="hidden" name="id" value={cliente.id} />}
       <div className="md:col-span-4">
         <label className="rotulo">Nome / Razão social *</label>
@@ -44,7 +49,10 @@ export function FormCliente({ cliente }: { cliente: ClienteForm }) {
         <label className="rotulo">Observações</label>
         <textarea name="observacoes" rows={3} className="campo" defaultValue={cliente.observacoes ?? ""} />
       </div>
-      <div className="md:col-span-6 flex justify-end"><button className="botao">Salvar</button></div>
+      <div className="md:col-span-6 flex items-center justify-end gap-3">
+        {estado?.erro && <p className="text-sm text-rose-700">{estado.erro}</p>}
+        <BotaoEnviar>Salvar</BotaoEnviar>
+      </div>
     </form>
   );
 }

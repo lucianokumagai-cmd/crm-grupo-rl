@@ -39,22 +39,40 @@ function dadosCliente(f: FormData) {
   };
 }
 
-export async function salvarCliente(f: FormData) {
+export type EstadoCliente = { erro?: string } | undefined;
+
+export async function salvarCliente(_: EstadoCliente, f: FormData): Promise<EstadoCliente> {
   const { supabase } = await exigirAtivo();
   const id = txt(f, "id");
   const dados = dadosCliente(f);
+  if (!dados.nome) return { erro: "Informe o nome do cliente." };
   const erroDoc = erroDocumento(dados.documento);
-  if (erroDoc) throw new Error(erroDoc);
+  if (erroDoc) return { erro: erroDoc };
+
+  if (dados.documento) {
+    let q = supabase.from("clientes").select("id, nome").eq("documento", dados.documento).limit(1);
+    if (id) q = q.neq("id", id);
+    const { data: existente } = await q.maybeSingle();
+    if (existente) return { erro: `Já existe um cliente com esse ${dados.documento.length === 11 ? "CPF" : "CNPJ"}: ${existente.nome}.` };
+  }
+
+  let clienteId = id;
   if (id) {
     const { error } = await supabase.from("clientes").update(dados).eq("id", id);
-    if (error) throw new Error(error.message);
-    revalidatePath(`/clientes/${id}`);
-    redirect(`/clientes/${id}`);
+    if (error) return { erro: traduzErro(error) };
+  } else {
+    const { data, error } = await supabase.from("clientes").insert(dados).select("id").single();
+    if (error) return { erro: traduzErro(error) };
+    clienteId = data.id;
   }
-  const { data, error } = await supabase.from("clientes").insert(dados).select("id").single();
-  if (error) throw new Error(error.message);
   revalidatePath("/clientes");
-  redirect(`/clientes/${data.id}`);
+  revalidatePath(`/clientes/${clienteId}`);
+  redirect(`/clientes/${clienteId}`);
+}
+
+function traduzErro(error: { code?: string; message: string }) {
+  if (error.code === "23505") return "Já existe um cliente com esse CPF/CNPJ.";
+  return `Não foi possível salvar: ${error.message}`;
 }
 
 export async function excluirCliente(f: FormData) {

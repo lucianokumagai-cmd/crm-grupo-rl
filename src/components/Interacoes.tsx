@@ -1,3 +1,4 @@
+import { BotaoEnviar } from "@/components/BotaoEnviar";
 import { createClient } from "@/lib/supabase/server";
 import { registrarInteracao } from "@/app/(app)/actions";
 
@@ -19,7 +20,7 @@ export async function Interacoes({ clienteId, negocioId }: { clienteId: string; 
         <input type="hidden" name="cliente_id" value={clienteId} />
         {negocioId && <input type="hidden" name="negocio_id" value={negocioId} />}
         <textarea name="texto" rows={3} required className="campo" placeholder="Registre uma ligação, visita, reunião ou e-mail…" />
-        <div className="flex justify-end"><button className="botao">Registrar</button></div>
+        <div className="flex justify-end"><BotaoEnviar pendente="Registrando…">Registrar</BotaoEnviar></div>
       </form>
       {(data ?? []).length === 0 ? (
         <p className="text-sm text-stone-500">Nenhum registro ainda.</p>

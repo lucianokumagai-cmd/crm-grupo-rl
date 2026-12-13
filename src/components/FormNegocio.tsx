@@ -1,3 +1,4 @@
+import { BotaoEnviar } from "@/components/BotaoEnviar";
 import { EMPRESAS, ETAPAS, type Empresa, type Etapa } from "@/lib/dominio";
 import { salvarNegocio } from "@/app/(app)/actions";
 
@@ -89,7 +90,7 @@ export function FormNegocio({
         <textarea name="observacoes" rows={3} className="campo" defaultValue={negocio.observacoes ?? ""} />
       </div>
       <div className="md:col-span-2 flex justify-end gap-2">
-        <button className="botao">Salvar</button>
+        <BotaoEnviar>Salvar</BotaoEnviar>
       </div>
     </form>
   );

@@ -1,3 +1,4 @@
+import { BotaoEnviar } from "@/components/BotaoEnviar";
 import { EMPRESAS, TIPOS_LICENCA, type Empresa } from "@/lib/dominio";
 import { salvarLicenca } from "@/app/(app)/actions";
 
@@ -85,7 +86,7 @@ export function FormLicenca({
         <label className="rotulo">Observações e condicionantes</label>
         <textarea name="observacoes" rows={4} className="campo" defaultValue={licenca.observacoes ?? ""} />
       </div>
-      <div className="md:col-span-2 flex justify-end"><button className="botao">Salvar</button></div>
+      <div className="md:col-span-2 flex justify-end"><BotaoEnviar>Salvar</BotaoEnviar></div>
     </form>
   );
 }

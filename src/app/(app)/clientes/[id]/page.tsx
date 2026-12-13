@@ -5,10 +5,12 @@ import { enderecoCompleto, formatarData, formatarDocumento, formatarTelefone, fo
 import { Cabecalho } from "@/components/Cabecalho";
 import { SeloEmpresa } from "@/components/Selo";
 import { Interacoes } from "@/components/Interacoes";
+import { BotaoExcluir } from "@/components/BotaoExcluir";
+import { excluirCliente } from "../../actions";
 
 export default async function Cliente(props: PageProps<"/clientes/[id]">) {
   const { id } = await props.params;
-  const { supabase, veValores } = await exigirAtivo();
+  const { supabase, veValores, perfil } = await exigirAtivo();
   const [{ data: c }, { data: negocios }, { data: licencas }] = await Promise.all([
     supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
     supabase.from("negocios").select("id, titulo, empresa, etapa, updated_at").eq("cliente_id", id).order("updated_at", { ascending: false }),
@@ -36,6 +38,14 @@ export default async function Cliente(props: PageProps<"/clientes/[id]">) {
         <Link href={`/clientes/${id}/editar`} className="botao-sec">Editar</Link>
         <Link href={`/negocios/novo?cliente=${id}`} className="botao-sec">Novo negócio</Link>
         <Link href={`/licencas/nova?cliente=${id}`} className="botao">Nova licença</Link>
+        {perfil.cargo === "diretoria" && (
+          <BotaoExcluir
+            acao={excluirCliente}
+            id={id}
+            rotulo="Excluir cliente"
+            aviso={`Excluir ${c.nome}? ${(negocios?.length ?? 0) + (licencas?.length ?? 0) > 0 ? `Isso apaga também ${negocios?.length ?? 0} negócio(s) e ${licencas?.length ?? 0} licença(s).` : ""} Não dá para desfazer.`}
+          />
+        )}
       </Cabecalho>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4">
