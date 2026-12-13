@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirAtivo, exigirDiretoria } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { dataDaquiA, soDigitos, type Cargo, type Etapa } from "@/lib/dominio";
+import { dataDaquiA, erroDocumento, soDigitos, type Cargo, type Etapa } from "@/lib/dominio";
 
 const txt = (f: FormData, k: string) => {
   const v = String(f.get(k) ?? "").trim();
@@ -28,6 +28,11 @@ function dadosCliente(f: FormData) {
     contato_nome: txt(f, "contato_nome"),
     email: txt(f, "email"),
     telefone: soDigitos(txt(f, "telefone")) || null,
+    cep: soDigitos(txt(f, "cep")) || null,
+    logradouro: txt(f, "logradouro"),
+    numero: txt(f, "numero"),
+    complemento: txt(f, "complemento"),
+    bairro: txt(f, "bairro"),
     cidade: txt(f, "cidade"),
     uf: txt(f, "uf"),
     observacoes: txt(f, "observacoes"),
@@ -38,6 +43,8 @@ export async function salvarCliente(f: FormData) {
   const { supabase } = await exigirAtivo();
   const id = txt(f, "id");
   const dados = dadosCliente(f);
+  const erroDoc = erroDocumento(dados.documento);
+  if (erroDoc) throw new Error(erroDoc);
   if (id) {
     const { error } = await supabase.from("clientes").update(dados).eq("id", id);
     if (error) throw new Error(error.message);
