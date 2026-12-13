@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirAtivo } from "@/lib/auth";
-import { formatarData, formatarMoeda, nomeEtapa, situacaoLicenca, type Empresa, type Etapa } from "@/lib/dominio";
+import { formatarData, formatarDocumento, formatarTelefone, formatarMoeda, nomeEtapa, situacaoLicenca, type Empresa, type Etapa } from "@/lib/dominio";
 import { Cabecalho } from "@/components/Cabecalho";
 import { SeloEmpresa } from "@/components/Selo";
 import { Interacoes } from "@/components/Interacoes";
@@ -23,10 +23,10 @@ export default async function Cliente(props: PageProps<"/clientes/[id]">) {
   }
 
   const info = [
-    ["CPF / CNPJ", c.documento],
+    ["CPF / CNPJ", formatarDocumento(c.documento) || null],
     ["Contato", c.contato_nome],
     ["E-mail", c.email],
-    ["Telefone", c.telefone],
+    ["Telefone", formatarTelefone(c.telefone) || null],
     ["Cidade", c.cidade ? `${c.cidade}${c.uf ? `/${c.uf}` : ""}` : null],
   ];
 

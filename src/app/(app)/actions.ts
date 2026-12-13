@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirAtivo, exigirDiretoria } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { dataDaquiA, type Cargo, type Etapa } from "@/lib/dominio";
+import { dataDaquiA, soDigitos, type Cargo, type Etapa } from "@/lib/dominio";
 
 const txt = (f: FormData, k: string) => {
   const v = String(f.get(k) ?? "").trim();
@@ -24,10 +24,10 @@ function dadosCliente(f: FormData) {
   return {
     nome: txt(f, "nome") ?? "",
     tipo: txt(f, "tipo") ?? "PJ",
-    documento: txt(f, "documento"),
+    documento: soDigitos(txt(f, "documento")) || null,
     contato_nome: txt(f, "contato_nome"),
     email: txt(f, "email"),
-    telefone: txt(f, "telefone"),
+    telefone: soDigitos(txt(f, "telefone")) || null,
     cidade: txt(f, "cidade"),
     uf: txt(f, "uf"),
     observacoes: txt(f, "observacoes"),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirAtivo } from "@/lib/auth";
-import { formatarData, formatarMoeda, nomeEtapa, situacaoLicenca, type Empresa, type Etapa } from "@/lib/dominio";
+import { formatarData, formatarTelefone, formatarMoeda, nomeEtapa, situacaoLicenca, type Empresa, type Etapa } from "@/lib/dominio";
 import { Cabecalho } from "@/components/Cabecalho";
 import { SeloEmpresa } from "@/components/Selo";
 import { Interacoes } from "@/components/Interacoes";
@@ -45,7 +45,7 @@ export default async function Negocio(props: PageProps<"/negocios/[id]">) {
             <dl>
               {linha("Etapa", nomeEtapa(n.etapa as Etapa))}
               {linha("Cliente", <Link className="text-marca-700 hover:underline" href={`/clientes/${cliente.id}`}>{cliente.nome}</Link>)}
-              {cliente.telefone && linha("Telefone", cliente.telefone)}
+              {cliente.telefone && linha("Telefone", formatarTelefone(cliente.telefone))}
               {linha("Serviço", n.servico ?? "—")}
               {linha("Responsável", resp?.nome ?? "—")}
               {veValores && linha("Valor", formatarMoeda(valor ? Number(valor.valor) : null))}

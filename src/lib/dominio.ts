@@ -78,3 +78,36 @@ export function dataDaquiA(dias: number) {
   const d = new Date(Date.now() + dias * 86400000);
   return d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 }
+
+export const soDigitos = (v: string | null | undefined) => (v ?? "").replace(/\D/g, "");
+
+/** 000.000.000-00 (CPF) ou 00.000.000/0000-00 (CNPJ). Aceita valor parcial (para máscara). */
+export function formatarDocumento(v: string | null | undefined) {
+  const d = soDigitos(v).slice(0, 14);
+  if (!d) return "";
+  if (d.length <= 11) {
+    return d
+      .replace(/^(\d{3})(\d)/, "$1.$2")
+      .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+  }
+  return d
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+}
+
+/** (00) 0000-0000 ou (00) 00000-0000. Aceita valor parcial e +55 na frente. */
+export function formatarTelefone(v: string | null | undefined) {
+  let d = soDigitos(v);
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(0, 11);
+  if (!d) return "";
+  if (d.length <= 2) return `(${d}`;
+  const ddd = d.slice(0, 2);
+  const resto = d.slice(2);
+  if (resto.length <= 4) return `(${ddd}) ${resto}`;
+  const corte = resto.length === 9 ? 5 : 4;
+  return `(${ddd}) ${resto.slice(0, corte)}-${resto.slice(corte)}`;
+}

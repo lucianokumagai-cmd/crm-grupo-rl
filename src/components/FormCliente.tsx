@@ -1,4 +1,5 @@
 import { UFS } from "@/lib/dominio";
+import { CampoMascara } from "./CampoMascara";
 import { salvarCliente } from "@/app/(app)/actions";
 
 export type ClienteForm = {
@@ -23,7 +24,7 @@ export function FormCliente({ cliente }: { cliente: ClienteForm }) {
       </div>
       <div className="md:col-span-2">
         <label className="rotulo">CPF / CNPJ</label>
-        <input name="documento" className="campo" defaultValue={cliente.documento ?? ""} />
+        <CampoMascara name="documento" mascara="documento" defaultValue={cliente.documento} placeholder="000.000.000-00 ou 00.000.000/0000-00" />
       </div>
       <div className="md:col-span-4">
         <label className="rotulo">Pessoa de contato</label>
@@ -35,7 +36,7 @@ export function FormCliente({ cliente }: { cliente: ClienteForm }) {
       </div>
       <div className="md:col-span-3">
         <label className="rotulo">Telefone / WhatsApp</label>
-        <input name="telefone" className="campo" defaultValue={cliente.telefone ?? ""} />
+        <CampoMascara name="telefone" mascara="telefone" defaultValue={cliente.telefone} placeholder="(00) 00000-0000" />
       </div>
       <div className="md:col-span-4">
         <label className="rotulo">Cidade</label>

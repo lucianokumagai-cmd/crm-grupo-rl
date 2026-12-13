@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigirAtivo } from "@/lib/auth";
 import { Cabecalho } from "@/components/Cabecalho";
 import { SeloEmpresa } from "@/components/Selo";
-import type { Empresa } from "@/lib/dominio";
+import { formatarDocumento, formatarTelefone, soDigitos, type Empresa } from "@/lib/dominio";
 
 export const metadata = { title: "Clientes · CRM Grupo RL" };
 
@@ -13,7 +13,10 @@ export default async function Clientes(props: PageProps<"/clientes">) {
   let q = supabase.from("clientes").select("id, nome, documento, cidade, uf, telefone, negocios(empresa)").order("nome").limit(500);
   if (busca) {
     const termo = busca.replace(/[%,()]/g, " ");
-    q = q.or(`nome.ilike.%${termo}%,documento.ilike.%${termo}%,cidade.ilike.%${termo}%,contato_nome.ilike.%${termo}%`);
+    const digitos = soDigitos(busca);
+    const filtros = [`nome.ilike.%${termo}%`, `cidade.ilike.%${termo}%`, `contato_nome.ilike.%${termo}%`];
+    if (digitos.length >= 3) filtros.push(`documento.ilike.%${digitos}%`, `telefone.ilike.%${digitos}%`);
+    q = q.or(filtros.join(","));
   }
   const { data } = await q;
 
@@ -23,7 +26,7 @@ export default async function Clientes(props: PageProps<"/clientes">) {
         <Link href="/clientes/novo" className="botao">Novo cliente</Link>
       </Cabecalho>
       <form className="mb-4 flex gap-2">
-        <input name="q" defaultValue={busca} className="campo max-w-md" placeholder="Buscar por nome, CPF/CNPJ, cidade ou contato" />
+        <input name="q" defaultValue={busca} className="campo max-w-md" placeholder="Buscar por nome, CPF/CNPJ, telefone, cidade ou contato" />
         <button className="botao-sec">Buscar</button>
       </form>
       <div className="cartao overflow-x-auto p-0">
@@ -43,9 +46,9 @@ export default async function Clientes(props: PageProps<"/clientes">) {
               return (
                 <tr key={c.id} className="border-t border-stone-100 hover:bg-stone-50">
                   <td className="px-4 py-2 font-medium"><Link href={`/clientes/${c.id}`} className="hover:underline">{c.nome}</Link></td>
-                  <td className="px-4 py-2 text-stone-600">{c.documento ?? "—"}</td>
+                  <td className="px-4 py-2 text-stone-600">{formatarDocumento(c.documento) || "—"}</td>
                   <td className="px-4 py-2 text-stone-600">{c.cidade ? `${c.cidade}${c.uf ? `/${c.uf}` : ""}` : "—"}</td>
-                  <td className="px-4 py-2 text-stone-600">{c.telefone ?? "—"}</td>
+                  <td className="px-4 py-2 text-stone-600">{formatarTelefone(c.telefone) || "—"}</td>
                   <td className="px-4 py-2"><div className="flex gap-1">{empresas.map((e) => <SeloEmpresa key={e} empresa={e} />)}</div></td>
                 </tr>
               );
