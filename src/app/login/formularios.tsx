@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { configurarPrimeiroUsuario, entrar } from "./actions";
 
@@ -17,6 +18,9 @@ export function FormLogin() {
       </div>
       {estado?.erro && <p className="text-sm text-rose-700">{estado.erro}</p>}
       <button className="botao w-full" disabled={pendente}>{pendente ? "Entrando…" : "Entrar"}</button>
+      <p className="text-center text-sm">
+        <Link href="/login/esqueci" className="text-marca-700 hover:underline">Esqueci minha senha</Link>
+      </p>
     </form>
   );
 }

@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
   const logado = !!data?.claims;
   const path = request.nextUrl.pathname;
 
-  if (!logado && !path.startsWith("/login")) {
+  if (!logado && !path.startsWith("/login") && !path.startsWith("/auth/")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

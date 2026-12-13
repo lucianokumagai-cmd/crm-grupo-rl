@@ -4,7 +4,8 @@ import { FormConfiguracao, FormLogin } from "./formularios";
 
 export const metadata = { title: "Entrar · CRM Grupo RL" };
 
-export default async function LoginPage() {
+export default async function LoginPage(props: PageProps<"/login">) {
+  const sp = await props.searchParams;
   const supabase = await createClient();
   const { data: precisa } = await supabase.rpc("precisa_configuracao");
 
@@ -20,6 +21,9 @@ export default async function LoginPage() {
             <Image src="/logos/geomapa.jpeg" alt="Geomapa" width={110} height={36} className="h-7 w-auto object-contain" />
           </div>
         </div>
+        {sp.erro === "link" && (
+          <p className="mb-4 rounded-md bg-amber-50 p-3 text-sm text-amber-800">O link expirou ou já foi usado. Peça um novo em “Esqueci minha senha”.</p>
+        )}
         {precisa ? <FormConfiguracao /> : <FormLogin />}
       </div>
     </main>
